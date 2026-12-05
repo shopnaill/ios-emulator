@@ -20,7 +20,14 @@ workflows:
       - name: Prepare the kernel build
         script: |
           set -eu
-          brew install jq gum bash cmake ninja xcodes
+          for tool in jq gum cmake ninja xcodes; do
+            if ! command -v "$tool" >/dev/null; then
+              brew install "$tool"
+            fi
+          done
+          if [ ! -x "$(brew --prefix)/opt/bash/bin/bash" ]; then
+            brew install bash
+          fi
           git init -q dxb
           git -C dxb fetch --depth 1 https://github.com/blacktop/darwin-xnu-build 663906528d1cd5ea8fde7de6f16de73db9511549
           git -C dxb checkout -q --detach FETCH_HEAD
